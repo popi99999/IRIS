@@ -15958,6 +15958,26 @@
         }
       ]
     },
+    "mobile-app": {
+      title: langText("App IRIS", "IRIS App"),
+      subtitle: langText("Le app iOS e Android sono in preparazione.", "The iOS and Android apps are being prepared."),
+      sections: [
+        {
+          title: langText("Disponibilità", "Availability"),
+          body: langText(
+            "I badge App Store e Google Play indicano il percorso previsto per l'app IRIS. Al lancio collegheranno alle pagine ufficiali degli store.",
+            "The App Store and Google Play badges show the planned IRIS app path. At launch they will link to the official store pages."
+          )
+        },
+        {
+          title: langText("Prima del lancio", "Before launch"),
+          body: langText(
+            "Nel frattempo puoi usare il sito web: preferiti, shop, messaggi, vendite e profilo restano disponibili anche da telefono.",
+            "In the meantime, you can use the website: favorites, shop, messages, sales, and profile remain available on mobile."
+          )
+        }
+      ]
+    },
     "iris-protection": {
       title: langText("Protezione IRIS", "IRIS Protection"),
       subtitle: langText("Una copertura pensata per chi compra e per chi vende.", "Coverage designed for both buyers and sellers."),
@@ -16494,8 +16514,8 @@
     note.classList.toggle("is-blocked", blocked);
     note.textContent = moderationState.isSuspended
       ? langText(
-        "Chat sospesa: non puoi piu inviare messaggi. Puoi ancora acquistare e vendere su IRIS, ma non puoi piu usare la chat.",
-        "Chat suspended: you can no longer send messages. You can still buy and sell on IRIS, but you can no longer use chat."
+        "Chat sospesa dal team sicurezza. Acquisti e vendite restano disponibili.",
+        "Chat suspended by trust & safety. Buying and selling remain available."
       )
       : sellerBlocked
         ? langText("Venditore bloccato. Sbloccalo per riaprire la conversazione.", "Seller blocked. Unblock to reopen this conversation.")
@@ -21163,7 +21183,41 @@
         help_about: langText("Brand e community.", "Brand and community."),
         help_sell: langText("Guida seller sintetica.", "Concise seller guide.")
       };
-      return getAccountSectionGroups().map(function (group) {
+      const compactGroups = [
+        {
+          title: langText("PRINCIPALE", "MAIN"),
+          entries: [
+            { id: "overview", label: langText("Panoramica", "Overview") },
+            { id: "settings_profile", label: langText("Profilo", "Profile") },
+            { id: "settings_account", label: langText("Account e indirizzi", "Account and addresses") }
+          ]
+        },
+        {
+          title: langText("ACQUISTI", "SHOPPING"),
+          entries: [
+            { id: "shopping_preferences", label: langText("Preferenze", "Preferences") },
+            { id: "shopping_sizes", label: langText("Le mie taglie", "My Size") },
+            { id: "shopping_saved_searches", label: langText("Ricerche salvate", "Saved searches") }
+          ]
+        },
+        {
+          title: langText("VENDITE", "SELLING"),
+          entries: [
+            { id: "selling_preferences", label: langText("Preferenze vendita", "Selling preferences") },
+            { id: "selling_location", label: langText("Luogo spedizione", "Shipping location") },
+            { id: "selling_vacation", label: langText("Modalità vacanza", "Vacation mode") }
+          ]
+        },
+        {
+          title: langText("SICUREZZA E SUPPORTO", "SECURITY AND SUPPORT"),
+          entries: [
+            { id: "settings_payment", label: langText("Pagamenti", "Payments") },
+            { id: "settings_security", label: langText("Sicurezza", "Security") },
+            { id: "help_contact", label: langText("Assistenza", "Support") }
+          ]
+        }
+      ];
+      return compactGroups.map(function (group) {
         return {
           title: group.title,
           entries: group.entries.map(function (entry) {
@@ -23027,8 +23081,8 @@
           <div class="footer-brand">IRIS</div>
           <div class="footer-desc">${langText("Il marketplace italiano per la moda di lusso. Compra e vendi pezzi firmati con autenticazione e protezione IRIS.", "The Italian marketplace for luxury fashion. Buy and sell designer pieces with IRIS authentication and protection.")}</div>
           <div class="irisx-store-badges" aria-label="${escapeHtml(langText("Scarica l'app IRIS", "Download the IRIS app"))}">
-            <a class="irisx-store-badge irisx-store-badge--google" href="#" onclick="event.preventDefault()" aria-label="${escapeHtml(langText("Disponibile su Google Play", "Get it on Google Play"))}"><img class="irisx-store-badge-img" alt="${escapeHtml(langText("Disponibile su Google Play", "Get it on Google Play"))}" loading="eager" decoding="async" src="https://play.google.com/intl/en_us/badges/static/images/badges/it_badge_web_generic.png"></a>
-            <a class="irisx-store-badge irisx-store-badge--apple" href="#" onclick="event.preventDefault()" aria-label="${escapeHtml(langText("Scarica su App Store", "Download on the App Store"))}"><img class="irisx-store-badge-img" alt="${escapeHtml(langText("Scarica su App Store", "Download on the App Store"))}" loading="eager" decoding="async" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it?size=250x83"></a>
+            <a class="irisx-store-badge irisx-store-badge--google" href="#mobile-app" onclick="event.preventDefault();openStatic('mobile-app')" aria-label="${escapeHtml(langText("Disponibile su Google Play", "Get it on Google Play"))}"><img class="irisx-store-badge-img" alt="${escapeHtml(langText("Disponibile su Google Play", "Get it on Google Play"))}" loading="eager" decoding="async" src="https://play.google.com/intl/en_us/badges/static/images/badges/it_badge_web_generic.png"></a>
+            <a class="irisx-store-badge irisx-store-badge--apple" href="#mobile-app" onclick="event.preventDefault();openStatic('mobile-app')" aria-label="${escapeHtml(langText("Scarica su App Store", "Download on the App Store"))}"><img class="irisx-store-badge-img" alt="${escapeHtml(langText("Scarica su App Store", "Download on the App Store"))}" loading="eager" decoding="async" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it?size=250x83"></a>
           </div>
           <div class="irisx-footer-payments" aria-label="${escapeHtml(langText("Metodi di pagamento sicuri", "Secure payment methods"))}">
             <div class="irisx-footer-payments-title">${langText("Pagamenti sicuri", "Secure payments")}</div>

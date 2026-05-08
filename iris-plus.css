@@ -21561,3 +21561,25 @@ html body.irisx-luxury.irisx-white-theme #chat-view .cm-input .cm-send {
     max-width: none !important;
   }
 }
+
+/* IRIS final audit layer: profile must behave like an app workspace, not a long page. */
+html body.irisx-luxury #profile-view.active ~ .dyn-footer,
+html body.irisx-luxury.irisx-white-theme #profile-view.active ~ .dyn-footer {
+  display: none !important;
+}
+
+html body.irisx-luxury #profile-view .irisx-sidebar-menu,
+html body.irisx-luxury.irisx-white-theme #profile-view .irisx-sidebar-menu {
+  gap: 16px !important;
+}
+
+html body.irisx-luxury #profile-view .irisx-sidebar-group,
+html body.irisx-luxury.irisx-white-theme #profile-view .irisx-sidebar-group {
+  gap: 8px !important;
+}
+
+html body.irisx-luxury #profile-view .irisx-sidebar-link,
+html body.irisx-luxury.irisx-white-theme #profile-view .irisx-sidebar-link {
+  min-height: 64px !important;
+  padding: 14px 16px !important;
+}

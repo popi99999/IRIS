@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = readFileSync(join(root, "index.html"), "utf8");
 const js = readFileSync(join(root, "iris-plus.js"), "utf8");
+const css = readFileSync(join(root, "iris-plus.css"), "utf8");
 
 test("IRIS Pro appears inside the profile account menu under the sales area", () => {
   const profileMenuStart = html.indexOf('id="tnProfileMenu"');
@@ -106,4 +107,31 @@ test("product image URLs are sanitized and escaped before rendering", () => {
   assert.match(js, /sources\.push\(safeSrc\)/);
   assert.match(js, /escapeHtml\(primaryImage\)/);
   assert.match(js, /escapeHtml\(images\[activeIndex\]\)/);
+});
+
+test("profile workspace account sidebar stays compact and app-like", () => {
+  const sidebarStart = js.indexOf("function getProfileSidebarGroups(area, context)");
+  const sidebarEnd = js.indexOf("function renderProfileQuickCards", sidebarStart);
+  const sidebarBody = js.slice(sidebarStart, sidebarEnd);
+
+  assert.ok(sidebarStart > -1, "profile sidebar renderer exists");
+  assert.match(sidebarBody, /const compactGroups = \[/);
+  assert.match(sidebarBody, /PRINCIPALE/);
+  assert.match(sidebarBody, /ACQUISTI/);
+  assert.match(sidebarBody, /VENDITE/);
+  assert.match(sidebarBody, /SICUREZZA E SUPPORTO/);
+  assert.equal(sidebarBody.includes("getAccountSectionGroups().map"), false);
+  assert.match(css, /#profile-view\.active ~ \.dyn-footer/);
+});
+
+test("footer app badges open the IRIS app information page instead of dead links", () => {
+  const footerStart = js.indexOf("footerHTML = function");
+  const footerEnd = js.indexOf("function ensureFooter", footerStart);
+  const footerBody = js.slice(footerStart, footerEnd);
+
+  assert.ok(footerStart > -1, "footer renderer exists");
+  assert.match(js, /"mobile-app": \{/);
+  assert.match(footerBody, /href="#mobile-app"/);
+  assert.match(footerBody, /openStatic\('mobile-app'\)/);
+  assert.equal(/class="irisx-store-badge[^"]*" href="#" onclick="event\.preventDefault\(\)"/.test(footerBody), false);
 });

@@ -33,6 +33,7 @@ Impostare questi secret nel progetto:
 - `RESEND_API_KEY`
 - `EMAIL_FROM`
 - `PUBLIC_SITE_URL`
+- `CORS_ALLOWED_ORIGINS` (opzionale; lista origini separate da virgola, default `PUBLIC_SITE_URL`)
 - `CRON_SECRET`
 
 ## 3. Deploy Edge Functions

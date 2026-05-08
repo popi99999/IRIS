@@ -1,4 +1,4 @@
-import { normalizeAmount, normalizeEmail, normalizeString } from "../_shared/env.ts";
+import { normalizeAmount, normalizeEmail, normalizeString, readTextBody } from "../_shared/env.ts";
 import { handleOptions, errorResponse, HttpError, jsonResponse } from "../_shared/http.ts";
 import {
   fetchListingById,
@@ -1010,7 +1010,7 @@ Deno.serve(async (request) => {
     if (!signature) {
       throw new HttpError("Missing Stripe signature", 400);
     }
-    const rawBody = await request.text();
+    const rawBody = await readTextBody(request);
     const event = getStripe().webhooks.constructEvent(rawBody, signature, getWebhookSecret());
 
     eventId = event.id;

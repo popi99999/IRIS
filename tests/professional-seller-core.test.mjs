@@ -77,6 +77,9 @@ test("normalizes safe values while preserving originals for review", () => {
 
 test("validates required fields and rejects unsafe image URLs", () => {
   assert.equal(validateProduct(goodProduct, { sellerId: "seller-1" }).status, "ready");
+  assert.ok(validateProduct(Object.assign({}, goodProduct, {
+    image_urls: ["http://example.com/photo.jpg"]
+  }), { sellerId: "seller-1" }).errors.includes("Invalid image URL"));
 
   const invalid = validateProduct({
     seller_id: "seller-1",

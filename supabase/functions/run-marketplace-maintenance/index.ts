@@ -5,13 +5,22 @@ import { getStripe } from "../_shared/stripe.ts";
 import { isEligibleForPayout, releaseStripePayoutForOrder } from "../_shared/payouts.ts";
 import { sendTransactionalEmail } from "../_shared/email.ts";
 
+function timingSafeEqualString(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let index = 0; index < a.length; index += 1) {
+    result |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  }
+  return result === 0;
+}
+
 function requireCronSecret(request: Request) {
   const configured = getEnv("CRON_SECRET", "");
   if (!configured) {
-    return;
+    throw new HttpError("Cron secret is not configured", 500);
   }
   const provided = request.headers.get("x-cron-secret") || request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() || "";
-  if (provided !== configured) {
+  if (!provided || !timingSafeEqualString(provided, configured)) {
     throw new HttpError("Unauthorized", 401);
   }
 }

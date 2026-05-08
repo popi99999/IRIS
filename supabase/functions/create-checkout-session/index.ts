@@ -18,8 +18,6 @@ type CheckoutBody = {
   items?: CheckoutItemInput[];
   shipping?: Record<string, unknown>;
   source?: string;
-  orderId?: string;
-  orderNumber?: string;
   currency?: string;
   shippingFee?: number;
   successUrl?: string;
@@ -98,8 +96,8 @@ Deno.serve(async (request) => {
     const totals = calculateCheckoutTotals(normalizedItems, shippingFee);
     totals.currency = currency;
 
-    const orderId = body.orderId ?? `ord_${uuid("checkout")}`;
-    const orderNumber = body.orderNumber ?? `IR-${Date.now().toString().slice(-8)}`;
+    const orderId = `ord_${uuid("checkout")}`;
+    const orderNumber = `IR-${Date.now().toString().slice(-8)}`;
     const transferGroup = buildTransferGroup(orderId);
 
     const lineItems = normalizedItems.flatMap((entry) => {

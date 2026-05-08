@@ -12,12 +12,56 @@ const ALLOWED_ISSUES = new Set([
   "other",
 ]);
 
+const privateEvidenceHostPatterns = [
+  /^localhost$/i,
+  /^0\.0\.0\.0$/,
+  /^127\./,
+  /^10\./,
+  /^172\.(1[6-9]|2\d|3[0-1])\./,
+  /^192\.168\./,
+  /^169\.254\./,
+  /^\[?::1\]?$/i,
+];
+
 type Body = {
   orderId?: string;
   issueType?: string;
   message?: string;
   evidence?: unknown[];
 };
+
+function sanitizeEvidenceUrl(value: unknown): string {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    const hostname = url.hostname.toLowerCase();
+    if (url.protocol !== "https:") return "";
+    if (privateEvidenceHostPatterns.some((pattern) => pattern.test(hostname))) return "";
+    return url.toString().slice(0, 800);
+  } catch {
+    return "";
+  }
+}
+
+function sanitizeEvidenceList(value: unknown): Array<Record<string, string>> {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 8).map((entry) => {
+    if (typeof entry === "string") {
+      return {
+        url: sanitizeEvidenceUrl(entry),
+        label: "",
+        type: "image",
+      };
+    }
+    const record = entry && typeof entry === "object" ? entry as Record<string, unknown> : {};
+    return {
+      url: sanitizeEvidenceUrl(record.url ?? record.fileUrl ?? record.href),
+      label: sanitizeTrackingText(record.label ?? record.name ?? "", 120),
+      type: sanitizeTrackingText(record.type ?? record.kind ?? "image", 40),
+    };
+  }).filter((entry) => entry.url);
+}
 
 Deno.serve(async (request) => {
   const preflight = handleOptions(request);
@@ -29,6 +73,7 @@ Deno.serve(async (request) => {
     const orderId = String(body.orderId ?? "").trim();
     const issueType = String(body.issueType ?? "").trim();
     const message = sanitizeTrackingText(body.message ?? "", 1200);
+    const evidence = sanitizeEvidenceList(body.evidence);
     if (!orderId || !ALLOWED_ISSUES.has(issueType)) {
       throw new HttpError("Missing or invalid issue details", 400);
     }
@@ -53,7 +98,7 @@ Deno.serve(async (request) => {
       message,
       status: "open",
       payout_blocked: true,
-      evidence: Array.isArray(body.evidence) ? body.evidence : [],
+      evidence,
       created_at: now,
       updated_at: now,
     });
@@ -62,7 +107,7 @@ Deno.serve(async (request) => {
       opened_by: user.id,
       reason: `${issueType}: ${message}`.slice(0, 500),
       status: "open",
-      evidence: Array.isArray(body.evidence) ? body.evidence : [],
+      evidence,
     });
 
     const updatedOrder = {
@@ -135,4 +180,3 @@ Deno.serve(async (request) => {
     return errorResponse(error instanceof Error ? error.message : "Unexpected error", 500);
   }
 });
-

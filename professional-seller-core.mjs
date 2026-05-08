@@ -506,7 +506,7 @@ export function validateProduct(normalizedData, context = {}) {
     errors.push("Missing image");
   } else {
     product.image_urls.forEach(function (url) {
-      if (!isPublicSafeUrl(url, { allowHttp: true })) {
+      if (!isPublicSafeUrl(url, { allowHttp: false })) {
         errors.push("Invalid image URL");
       }
     });

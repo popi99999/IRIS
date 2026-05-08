@@ -1,4 +1,4 @@
-import { getEnv } from "../_shared/env.ts";
+import { getEnv, readTextBody } from "../_shared/env.ts";
 import { handleOptions, errorResponse, HttpError, jsonResponse } from "../_shared/http.ts";
 import { fetchOrderById, getSupabaseAdmin, tryInsertIntoTable, tryUpsertIntoTable, upsertNotification } from "../_shared/supabase.ts";
 import {
@@ -57,7 +57,7 @@ Deno.serve(async (request) => {
   const preflight = handleOptions(request);
   if (preflight) return preflight;
 
-  const rawBody = await request.text();
+  const rawBody = await readTextBody(request);
   try {
     const secret = getEnv("TRACKING_WEBHOOK_SECRET");
     if (!secret) {
@@ -235,4 +235,3 @@ Deno.serve(async (request) => {
     return errorResponse(error instanceof Error ? error.message : "Unexpected error", 500);
   }
 });
-

@@ -38,6 +38,10 @@ Deno.serve(async (request) => {
     if (!isAdmin) {
       throw new HttpError("Only IRIS admins can release payouts manually", 403);
     }
+    const adminReason = String(body.reason ?? "").trim();
+    if (!adminReason) {
+      throw new HttpError("Admin release reason is required", 400);
+    }
     if (!targetSellerEmail || !orderSellerEmails.includes(targetSellerEmail)) {
       throw new HttpError("Seller not found for this order", 400);
     }
@@ -49,8 +53,8 @@ Deno.serve(async (request) => {
     const payoutResult = await releaseStripePayoutForOrder(order, targetSellerEmail, {
       triggeredBy: user.id,
       triggeredByRole: "admin",
-      releaseReason: body.reason || "admin_manual_release",
-      adminReason: body.reason || "Admin payout release",
+      releaseReason: adminReason,
+      adminReason,
       afterAdminResolution: Boolean(body.afterAdminResolution || body.force),
     });
 

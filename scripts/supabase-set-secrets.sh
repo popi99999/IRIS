@@ -62,6 +62,7 @@ $SUPABASE_BIN secrets set --project-ref "$PROJECT_REF" \
   OWNER_EMAIL="${OWNER_EMAIL:-owner@iris-fashion.it}" \
   ADMIN_EMAILS="${ADMIN_EMAILS:-admin@iris-fashion.it}" \
   PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
+  CORS_ALLOWED_ORIGINS="${CORS_ALLOWED_ORIGINS:-$PUBLIC_SITE_URL}" \
   CRON_SECRET="$CRON_SECRET" \
   S3_BUCKET="${S3_BUCKET:-}" \
   S3_REGION="${S3_REGION:-eu-south-1}" \

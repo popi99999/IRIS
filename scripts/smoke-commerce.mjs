@@ -23,8 +23,34 @@ async function loadAnonKey() {
   return match ? match[1] : "";
 }
 
+async function loadSupabaseUrl() {
+  if (process.env.SUPABASE_URL) return normalizeBaseUrl(process.env.SUPABASE_URL);
+  const configSource = await readFile(path.join(ROOT, "supabase-config.js"), "utf8");
+  const match = configSource.match(/url:\s*"([^"]+)"/);
+  return match ? normalizeBaseUrl(match[1]) : "";
+}
+
+function fetchFailureDetails(error, url) {
+  return {
+    url,
+    message: error.message,
+    cause: error.cause
+      ? {
+          code: error.cause.code ?? null,
+          hostname: error.cause.hostname ?? null,
+          reason: error.cause.reason ?? null,
+        }
+      : null,
+  };
+}
+
 async function fetchJson(url, options = {}) {
-  const response = await fetch(url, options);
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (error) {
+    fail(`Network request failed for ${url}.`, fetchFailureDetails(error, url));
+  }
   const text = await response.text();
   let json = null;
   try {
@@ -37,11 +63,23 @@ async function fetchJson(url, options = {}) {
 
 async function main() {
   const siteUrl = normalizeBaseUrl(process.env.PUBLIC_SITE_URL || "https://popi99999.github.io/IRIS/");
-  const functionsBase = normalizeBaseUrl(process.env.SUPABASE_FUNCTIONS_BASE_URL || "https://xzhgyamzfthqrcaljdqv.supabase.co/functions/v1");
+  const supabaseUrl = await loadSupabaseUrl();
+  const functionsBase = normalizeBaseUrl(process.env.SUPABASE_FUNCTIONS_BASE_URL || `${supabaseUrl}/functions/v1`);
   const anonKey = await loadAnonKey();
   const report = [];
 
-  const homepage = await fetch(siteUrl);
+  if (!supabaseUrl && !process.env.SUPABASE_FUNCTIONS_BASE_URL) {
+    fail("Missing Supabase URL for commerce smoke.", {
+      expected: "Set SUPABASE_URL, SUPABASE_FUNCTIONS_BASE_URL, or supabase-config.js url.",
+    });
+  }
+
+  let homepage;
+  try {
+    homepage = await fetch(siteUrl);
+  } catch (error) {
+    fail("Homepage smoke request failed.", fetchFailureDetails(error, siteUrl));
+  }
   report.push({
     step: "homepage",
     url: siteUrl,

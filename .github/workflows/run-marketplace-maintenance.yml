@@ -14,21 +14,18 @@ jobs:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
     steps:
       - name: Check maintenance secrets
-        id: maintenance_secrets
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ] || [ -z "$CRON_SECRET" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping marketplace maintenance: SUPABASE_URL, SUPABASE_ANON_KEY, or CRON_SECRET is not configured."
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::error::Marketplace maintenance cannot run. Configure SUPABASE_URL, SUPABASE_ANON_KEY, and CRON_SECRET."
+            echo "## Marketplace maintenance blocked" >> "$GITHUB_STEP_SUMMARY"
+            echo "Missing one or more required repository secrets: SUPABASE_URL, SUPABASE_ANON_KEY, CRON_SECRET." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
       - name: Checkout
-        if: steps.maintenance_secrets.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Write env file
-        if: steps.maintenance_secrets.outputs.ready == 'true'
         run: |
           cat > .env.local <<EOF
           SUPABASE_URL=${SUPABASE_URL}
@@ -37,5 +34,4 @@ jobs:
           EOF
 
       - name: Trigger maintenance
-        if: steps.maintenance_secrets.outputs.ready == 'true'
         run: bash ./scripts/trigger-maintenance.sh .env.local

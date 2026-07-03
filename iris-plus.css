@@ -10324,12 +10324,16 @@ body.irisx-luxury.irisx-white-theme .irisx-toast span {
     gap: 0 !important;
     align-self: center;
     z-index: 3;
-    pointer-events: none;
+    pointer-events: auto;
   }
 
   body.irisx-luxury .tn-main-nav,
   body.irisx-luxury.irisx-white-theme .tn-main-nav {
-    display: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    margin-top: 8px !important;
   }
 
   body.irisx-luxury .tn-logo,
